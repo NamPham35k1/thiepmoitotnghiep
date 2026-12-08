@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Heart, Send, Share2, Check, Sparkles, UserCheck } from 'lucide-react';
+import { Heart, Send, Sparkles, UserCheck } from 'lucide-react';
 import { INVITATION_CONFIG, type WishItem } from '../config/invitation';
 
 interface RsvpAndWishesProps {
@@ -33,10 +33,6 @@ export const RsvpAndWishes: React.FC<RsvpAndWishesProps> = ({ onCelebrate }) => 
   const [message, setMessage] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
-  // Personalized invite link generator for the host
-  const [friendName, setFriendName] = useState('');
-  const [copiedLink, setCopiedLink] = useState(false);
-
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(wishes));
@@ -66,20 +62,6 @@ export const RsvpAndWishes: React.FC<RsvpAndWishesProps> = ({ onCelebrate }) => 
     onCelebrate();
 
     window.setTimeout(() => setSubmitted(false), 3200);
-  };
-
-  const handleCopyPersonalLink = async () => {
-    const baseUrl = `${window.location.origin}${window.location.pathname}`;
-    const trimmed = friendName.trim();
-    const inviteUrl = trimmed ? `${baseUrl}?to=${encodeURIComponent(trimmed)}` : baseUrl;
-
-    try {
-      await navigator.clipboard.writeText(inviteUrl);
-      setCopiedLink(true);
-      window.setTimeout(() => setCopiedLink(false), 2400);
-    } catch {
-      // fallback
-    }
   };
 
   return (
@@ -195,47 +177,6 @@ export const RsvpAndWishes: React.FC<RsvpAndWishesProps> = ({ onCelebrate }) => 
               </div>
             ))}
           </div>
-        </div>
-      </div>
-
-      {/* Share / Personalized Invite Generator */}
-      <div className="rounded-2xl border border-white/10 bg-[#0B152A]/90 p-4 sm:p-5 text-white">
-        <div className="flex items-center gap-2 mb-2">
-          <Share2 className="w-4 h-4 text-[#F37021]" />
-          <h3 className="text-xs font-bold tracking-widest uppercase text-slate-200">
-            Tạo link mời cá nhân hóa
-          </h3>
-        </div>
-        <p className="text-xs text-slate-400 mb-3">
-          Nhập tên bạn bè để tạo link mời riêng hiển thị lời chào trực tiếp trên thiệp (VD:{' '}
-          <code className="font-mono-code text-orange-300">?to=Minh+Anh</code>).
-        </p>
-
-        <div className="flex gap-2">
-          <input
-            type="text"
-            value={friendName}
-            onChange={(e) => setFriendName(e.target.value)}
-            placeholder="Nhập tên khách mời (tuỳ chọn)..."
-            className="flex-1 min-w-0 rounded-xl bg-[#081224] border border-white/12 px-3 py-2 text-xs sm:text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#F37021]"
-          />
-          <button
-            type="button"
-            onClick={handleCopyPersonalLink}
-            className="shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-white/10 hover:bg-white/18 border border-white/15 px-3.5 py-2 text-xs font-semibold text-white transition-colors cursor-pointer"
-          >
-            {copiedLink ? (
-              <>
-                <Check className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Đã copy link</span>
-              </>
-            ) : (
-              <>
-                <Share2 className="w-3.5 h-3.5 text-[#F37021]" />
-                <span>Copy link</span>
-              </>
-            )}
-          </button>
         </div>
       </div>
     </section>
