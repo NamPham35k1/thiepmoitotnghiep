@@ -31,6 +31,7 @@ export const RsvpAndWishes: React.FC<RsvpAndWishesProps> = ({ onCelebrate }) => 
   const [name, setName] = useState('');
   const [attendance, setAttendance] = useState<WishItem['attendance']>('yes');
   const [message, setMessage] = useState('');
+  const [isSending, setIsSending] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
@@ -41,11 +42,13 @@ export const RsvpAndWishes: React.FC<RsvpAndWishesProps> = ({ onCelebrate }) => 
     }
   }, [wishes]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const cleanName = name.trim();
     const cleanMsg = message.trim();
-    if (!cleanName || !cleanMsg) return;
+    if (!cleanName || !cleanMsg || isSending) return;
+
+    setIsSending(true);
 
     const newWish: WishItem = {
       id: `w-${Date.now()}`,
@@ -55,13 +58,39 @@ export const RsvpAndWishes: React.FC<RsvpAndWishesProps> = ({ onCelebrate }) => 
       createdAt: new Date().toLocaleDateString('vi-VN'),
     };
 
-    setWishes((prev) => [newWish, ...prev]);
-    setName('');
-    setMessage('');
-    setSubmitted(true);
-    onCelebrate();
-
-    window.setTimeout(() => setSubmitted(false), 3200);
+    try {
+      if (INVITATION_CONFIG.recipientEmail) {
+        await fetch(
+          `https://formsubmit.co/ajax/${encodeURIComponent(INVITATION_CONFIG.recipientEmail)}`,
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Accept: 'application/json',
+            },
+            body: JSON.stringify({
+              'Họ và tên': cleanName,
+              'Trạng thái tham dự': ATTENDANCE_LABELS[attendance].label,
+              'Lời chúc': cleanMsg,
+              'Thời gian gửi': new Date().toLocaleString('vi-VN'),
+              _subject: `🎓 [Thiệp Tốt Nghiệp UTT] Lời chúc mới từ ${cleanName}`,
+              _template: 'table',
+              _captcha: 'false',
+            }),
+          }
+        );
+      }
+    } catch {
+      // Still save locally so the guest has a smooth experience
+    } finally {
+      setWishes((prev) => [newWish, ...prev]);
+      setName('');
+      setMessage('');
+      setIsSending(false);
+      setSubmitted(true);
+      onCelebrate();
+      window.setTimeout(() => setSubmitted(false), 4000);
+    }
   };
 
   return (
@@ -133,16 +162,19 @@ export const RsvpAndWishes: React.FC<RsvpAndWishesProps> = ({ onCelebrate }) => 
 
           <button
             type="submit"
-            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#F37021] to-[#E85D04] hover:brightness-110 active:scale-[0.99] py-3 px-4 text-sm font-semibold text-white shadow-lg shadow-[#F37021]/25 transition-all cursor-pointer"
+            disabled={isSending}
+            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#F37021] to-[#E85D04] hover:brightness-110 active:scale-[0.99] disabled:opacity-65 py-3 px-4 text-sm font-semibold text-white shadow-lg shadow-[#F37021]/25 transition-all cursor-pointer"
           >
             <Send className="w-4 h-4" />
-            <span>Gửi lời chúc & Xác nhận</span>
+            <span>{isSending ? 'Đang gửi lời chúc...' : 'Gửi lời chúc & Xác nhận'}</span>
           </button>
 
           {submitted && (
             <div className="flex items-center justify-center gap-2 rounded-xl bg-emerald-500/15 border border-emerald-400/30 py-2.5 px-3 text-xs font-medium text-emerald-300 animate-fade-up">
-              <Sparkles className="w-4 h-4" />
-              <span>Cảm ơn bạn rất nhiều! Hẹn gặp bạn ngày 26/12/2026 tại UTT 🎓</span>
+              <Sparkles className="w-4 h-4 shrink-0" />
+              <span>
+                Đã gửi lời chúc tới {INVITATION_CONFIG.shortName}! Hẹn gặp bạn ngày 26/12/2026 tại UTT 🎓
+              </span>
             </div>
           )}
         </form>

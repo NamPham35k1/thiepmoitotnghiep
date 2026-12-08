@@ -43,6 +43,9 @@ export const INVITATION_CONFIG = {
     'Mọi người đi vào ngõ 66A Triều Khúc, đi gần cuối ngõ là tới cổng sau để gửi xe máy và vào trường.',
   mapsUrl: 'https://maps.app.goo.gl/VU5HMjVNgyCxbgpP9',
 
+  // Email nhận thông báo khi có bạn bè xác nhận tham dự & gửi lời chúc
+  recipientEmail: 'thanhnamnb1004@gmail.com',
+
   // Lời mời
   quoteLine1: 'Hy vọng trong bức tranh thanh xuân của tớ',
   quoteLine2: 'sẽ có sự góp mặt của cậu',
